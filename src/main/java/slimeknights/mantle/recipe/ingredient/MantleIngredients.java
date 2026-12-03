@@ -1,32 +1,15 @@
 package slimeknights.mantle.recipe.ingredient;
 
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.crafting.IngredientType;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
-import slimeknights.mantle.Mantle;
-import slimeknights.mantle.recipe.data.ItemNameIngredient;
-import slimeknights.mantle.recipe.data.NBTNameIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
 
-/** Registers Mantle's custom {@link IngredientType}s */
+/** Registers Mantle's custom ingredients */
 @SuppressWarnings("unused")
 public class MantleIngredients {
   private MantleIngredients() {}
 
-  /** Registry for ingredient types */
-  private static final DeferredRegister<IngredientType<?>> INGREDIENT_TYPES = DeferredRegister.create(NeoForgeRegistries.Keys.INGREDIENT_TYPES, Mantle.modId);
-
-  static {
-    INGREDIENT_TYPES.register("potion", () -> PotionIngredient.TYPE);
-    INGREDIENT_TYPES.register("potion_display", () -> PotionDisplayIngredient.TYPE);
-    INGREDIENT_TYPES.register("fluid_container", () -> FluidContainerIngredient.TYPE);
-    // datagen-only ingredients, registered so their codec can serialize during data generation
-    INGREDIENT_TYPES.register("item_name", () -> ItemNameIngredient.TYPE);
-    INGREDIENT_TYPES.register("nbt_name", () -> NBTNameIngredient.TYPE);
-  }
-
-  /** Registers the ingredient types with the given event bus */
-  public static void init(IEventBus bus) {
-    INGREDIENT_TYPES.register(bus);
+  /** Registers the ingredient serializers */
+  public static void init() {
+    // potion_display, fluid_container, item_name and nbt_name are not ported yet
+    CustomIngredientSerializer.register(PotionIngredient.TYPE);
   }
 }

@@ -1,10 +1,9 @@
 package slimeknights.mantle.recipe.condition;
 
 import com.mojang.serialization.MapCodec;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.conditions.ICondition;
-import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.NeoForgeRegistries;
+import io.github.fabricators_of_create.porting_lib.resources.conditions.ICondition;
+import io.github.fabricators_of_create.porting_lib.resources.conditions.PortingLibConditions;
+import net.minecraft.core.Registry;
 import slimeknights.mantle.Mantle;
 
 /** Registers Mantle's custom recipe {@link ICondition} codecs */
@@ -12,17 +11,15 @@ import slimeknights.mantle.Mantle;
 public class MantleConditions {
   private MantleConditions() {}
 
-  /** Registry for condition codecs */
-  private static final DeferredRegister<MapCodec<? extends ICondition>> CONDITIONS = DeferredRegister.create(NeoForgeRegistries.Keys.CONDITION_CODECS, Mantle.modId);
-
-  static {
-    CONDITIONS.register("tag_empty", () -> TagEmptyCondition.CODEC);
-    CONDITIONS.register("tag_filled", () -> TagFilledCondition.CODEC);
-    CONDITIONS.register("tag_combination_filled", () -> TagCombinationCondition.CODEC);
+  /** Registers the condition codecs */
+  public static void init() {
+    // reading the Porting Lib field creates the registry, so entrypoint order does not matter
+    register("tag_empty", TagEmptyCondition.CODEC);
+    register("tag_filled", TagFilledCondition.CODEC);
+    register("tag_combination_filled", TagCombinationCondition.CODEC);
   }
 
-  /** Registers the condition codecs with the given event bus */
-  public static void init(IEventBus bus) {
-    CONDITIONS.register(bus);
+  private static void register(String name, MapCodec<? extends ICondition> codec) {
+    Registry.register(PortingLibConditions.CONDITION_SERIALIZERS, Mantle.getResource(name), codec);
   }
 }

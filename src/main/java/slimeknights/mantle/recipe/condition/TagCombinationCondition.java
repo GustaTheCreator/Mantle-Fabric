@@ -10,7 +10,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
-import net.neoforged.neoforge.common.conditions.ICondition;
+import io.github.fabricators_of_create.porting_lib.resources.conditions.ICondition;
 import slimeknights.mantle.Mantle;
 
 import javax.annotation.Nullable;

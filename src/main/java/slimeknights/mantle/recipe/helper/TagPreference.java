@@ -7,9 +7,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.material.Fluid;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.TagsUpdatedEvent;
-import net.neoforged.bus.api.EventPriority;
+import io.github.fabricators_of_create.porting_lib.resources.events.TagsUpdatedEvent;
 import slimeknights.mantle.config.Config;
 import slimeknights.mantle.util.LogicHelper;
 import slimeknights.mantle.util.RegistryHelper;
@@ -29,6 +27,8 @@ public class TagPreference {
   /** Just an alphabetically late RL to simplify null checks */
   private static final ResourceLocation DEFAULT_ID = ResourceLocation.parse("zzzzz:zzzzz"); // simplfies null checks
 
+  /** Orders by namespace then path, unlike {@link ResourceLocation#compareTo} which starts with the path */
+  private static final Comparator<ResourceLocation> BY_NAMESPACE = Comparator.comparing(ResourceLocation::getNamespace).thenComparing(ResourceLocation::getPath);
   /** Cache from any tag key to its value */
   private static final Map<TagKey<?>, Optional<?>> PREFERENCE_CACHE = new ConcurrentHashMap<>();
   /** Cache of comparator instances, concurrent as hash map optimizations means the whole compute if absent method is not entirely synchronized */
@@ -39,7 +39,7 @@ public class TagPreference {
 
   /** Registers the listener with the event bus */
   public static void init() {
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, TagsUpdatedEvent.class, e -> PREFERENCE_CACHE.clear());
+    TagsUpdatedEvent.EVENT.register(event -> PREFERENCE_CACHE.clear());
   }
 
   /** Gets the comparator for the given registry */
@@ -89,7 +89,7 @@ public class TagPreference {
         return Integer.compare(indexA, indexB);
       }
       // for stability, fallback to registry name compare
-      return idA.compareNamespaced(idB);
+      return BY_NAMESPACE.compare(idA, idB);
     }
   }
 

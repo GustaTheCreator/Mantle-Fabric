@@ -8,7 +8,7 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.crafting.ICustomIngredient;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredient;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.array.ArrayLoadable;
@@ -23,7 +23,7 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 /** Abstract ingredient that matches a list of items or a tag, mirroring the vanilla syntax */
-public abstract class ItemIngredient implements ICustomIngredient {
+public abstract class ItemIngredient implements CustomIngredient {
   /** Field for the item tag */
   protected static final LoadableField<TagKey<Item>,ItemIngredient> TAG_FIELD = new UnsyncedField<>(Loadables.ITEM_TAG.nullableField("tag", i -> i.tag));
 
@@ -55,6 +55,11 @@ public abstract class ItemIngredient implements ICustomIngredient {
   }
 
   @Override
+  public List<ItemStack> getMatchingStacks() {
+    return getItems().toList();
+  }
+
+  /** Streams the stacks matched by this ingredient */
   public Stream<ItemStack> getItems() {
     Stream<ItemStack> itemStacks = items.stream().map(ItemStack::new);
     if (tag != null) {

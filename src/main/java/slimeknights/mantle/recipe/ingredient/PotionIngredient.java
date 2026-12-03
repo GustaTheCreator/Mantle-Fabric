@@ -10,7 +10,9 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.level.ItemLike;
-import net.neoforged.neoforge.common.crafting.IngredientType;
+import net.fabricmc.fabric.api.recipe.v1.ingredient.CustomIngredientSerializer;
+import io.github.fabricators_of_create.porting_lib.resources.crafting.IngredientType;
+import slimeknights.mantle.Mantle;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.mantle.data.loadable.Loadables;
 import slimeknights.mantle.data.loadable.record.RecordLoadable;
@@ -29,7 +31,7 @@ public class PotionIngredient extends ItemIngredient {
     Loadables.POTION.defaultField("potion", Potions.WATER.value(), false, i -> i.potion.value()),
     (items, tag, potion) -> new PotionIngredient(items, tag, BuiltInRegistries.POTION.wrapAsHolder(potion)));
   /** Ingredient type instance, registered by {@link MantleIngredients} */
-  public static final IngredientType<PotionIngredient> TYPE = new LoadableIngredientSerializer<>(LOADABLE).type();
+  public static final IngredientType<PotionIngredient> TYPE = new LoadableIngredientSerializer<>(LOADABLE).type(Mantle.getResource("potion"));
 
   private final Holder<Potion> potion;
   protected PotionIngredient(List<Item> items, @Nullable TagKey<Item> itemTag, Holder<Potion> potion) {
@@ -73,12 +75,12 @@ public class PotionIngredient extends ItemIngredient {
   }
 
   @Override
-  public boolean isSimple() {
-    return false;
+  public boolean requiresTesting() {
+    return true;
   }
 
   @Override
-  public IngredientType<?> getType() {
+  public CustomIngredientSerializer<?> getSerializer() {
     return TYPE;
   }
 }

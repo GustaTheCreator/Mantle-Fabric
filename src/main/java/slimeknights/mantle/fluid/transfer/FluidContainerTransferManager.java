@@ -25,7 +25,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.fluids.FluidStack;
 import slimeknights.mantle.data.gson.GenericRegisteredSerializer;
 import slimeknights.mantle.network.MantleNetwork;
-import slimeknights.mantle.util.JsonHelper;
+import slimeknights.mantle.network.NetworkWrapper;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -88,7 +88,7 @@ public class FluidContainerTransferManager extends SimpleJsonResourceReloadListe
       RegistryAccess registryAccess = e.getRegistryAccess();
       this.conditionOps = RegistryOps.create(JsonOps.INSTANCE, registryAccess);
     });
-    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, OnDatapackSyncEvent.class, e -> JsonHelper.syncPackets(e, MantleNetwork.INSTANCE, new FluidContainerTransferPacket(this.getContainerItems())));
+    NeoForge.EVENT_BUS.addListener(EventPriority.NORMAL, false, OnDatapackSyncEvent.class, e -> NetworkWrapper.syncPackets(e, MantleNetwork.INSTANCE, new FluidContainerTransferPacket(this.getContainerItems())));
   }
 
   /** Loads transfer from JSON */
