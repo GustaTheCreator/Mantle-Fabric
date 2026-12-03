@@ -29,3 +29,5 @@ version.properties
 /.settings/
 /*.launch
 /out
+# generated code graph
+graphify-out/
