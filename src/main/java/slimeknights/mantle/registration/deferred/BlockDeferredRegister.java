@@ -28,8 +28,7 @@ import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 import net.minecraft.world.level.block.state.properties.WoodType;
 import net.minecraft.world.level.material.PushReaction;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import io.github.fabricators_of_create.porting_lib.registry.DeferredHolder;
 import slimeknights.mantle.block.MantleCeilingHangingSignBlock;
 import slimeknights.mantle.block.MantleStandingSignBlock;
 import slimeknights.mantle.block.MantleWallHangingSignBlock;
@@ -37,6 +36,7 @@ import slimeknights.mantle.block.MantleWallSignBlock;
 import slimeknights.mantle.block.StrippableLogBlock;
 import slimeknights.mantle.block.entity.MantleHangingSignBlockEntity;
 import slimeknights.mantle.block.entity.MantleSignBlockEntity;
+import slimeknights.mantle.registration.MantleRegistrations;
 import slimeknights.mantle.item.BurnableBlockItem;
 import slimeknights.mantle.item.BurnableHangingSignItem;
 import slimeknights.mantle.item.BurnableSignItem;
@@ -72,9 +72,10 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
   }
 
   @Override
-  public void register(IEventBus bus) {
-    super.register(bus);
-    itemRegister.register(bus);
+  public void register() {
+    super.register();
+    MantleRegistrations.updateSignBlockEntities();
+    itemRegister.register();
   }
 
 
@@ -269,9 +270,9 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
     ItemObject<ButtonBlock> button = register(name + "_button", () -> new ButtonBlock(setType, 30, redstoneProps), burnableItem.apply(100));
     // signs
     DeferredHolder<? super StandingSignBlock, StandingSignBlock> standingSign = registerNoItem(name + "_sign", () -> new MantleStandingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F), woodType));
-    DeferredHolder<? super WallSignBlock, WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new MantleWallSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F).lootFrom(standingSign), woodType));
+    DeferredHolder<? super WallSignBlock, WallSignBlock> wallSign = registerNoItem(name + "_wall_sign", () -> new MantleWallSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F).dropsLike(standingSign.get()), woodType));
     DeferredHolder<? super MantleCeilingHangingSignBlock, MantleCeilingHangingSignBlock> hangingSign = registerNoItem(name + "_hanging_sign", () -> new MantleCeilingHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F), woodType));
-    DeferredHolder<? super MantleWallHangingSignBlock, MantleWallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new MantleWallHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F).lootFrom(hangingSign), woodType));
+    DeferredHolder<? super MantleWallHangingSignBlock, MantleWallHangingSignBlock> wallHangingSign = registerNoItem(name + "_wall_hanging_sign", () -> new MantleWallHangingSignBlock(behaviorCreator.apply(WoodBlockObject.WoodVariant.PLANKS).instrument(NoteBlockInstrument.BASS).forceSolidOn().noCollission().strength(1.0F).dropsLike(hangingSign.get()), woodType));
     // tell mantle to inject these into the TE
     MantleSignBlockEntity.registerSignBlock(standingSign);
     MantleSignBlockEntity.registerSignBlock(wallSign);
@@ -297,9 +298,8 @@ public class BlockDeferredRegister extends DeferredRegisterWrapper<Block> {
    * @return  Potted block instance
    */
   public DeferredHolder<? super FlowerPotBlock, FlowerPotBlock> registerPotted(String name, Supplier<? extends Block> block) {
-    DeferredHolder<? super FlowerPotBlock, FlowerPotBlock> potted = registerNoItem("potted_" + name, () -> new FlowerPotBlock(() -> (FlowerPotBlock)Blocks.FLOWER_POT, block, POTTED_PROPS));
-    ((FlowerPotBlock)Blocks.FLOWER_POT).addPlant(resource(name), potted);
-    return potted;
+    // vanilla's constructor adds the pot to the content map, so the plant must be registered first
+    return registerNoItem("potted_" + name, () -> new FlowerPotBlock(block.get(), POTTED_PROPS));
   }
 
   /** Registers a potted form of the given block using the vanilla pot */

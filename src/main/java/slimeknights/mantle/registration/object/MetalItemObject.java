@@ -1,8 +1,8 @@
 package slimeknights.mantle.registration.object;
 
 import lombok.Getter;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.ItemTags;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
@@ -11,8 +11,6 @@ import net.minecraft.world.level.block.Block;
 import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-
-import static slimeknights.mantle.Mantle.commonResource;
 
 /** Object wrapper containing ingots, nuggets, and blocks */
 public class MetalItemObject extends ItemObject<Block> implements MultiObject<ItemLike> {
@@ -31,7 +29,7 @@ public class MetalItemObject extends ItemObject<Block> implements MultiObject<It
     super(block);
     this.ingot = ingot;
     this.nugget = nugget;
-    this.blockTag = BlockTags.create(commonResource("storage_blocks/" + tagName));
+    this.blockTag = TagKey.create(Registries.BLOCK, commonResource("storage_blocks/" + tagName));
     this.blockItemTag = getTag("storage_blocks/" + tagName);
     this.ingotTag = getTag("ingots/" + tagName);
     this.nuggetTag = getTag("nuggets/" + tagName);
@@ -47,13 +45,18 @@ public class MetalItemObject extends ItemObject<Block> implements MultiObject<It
     return nugget.get();
   }
 
+  /** Location in the common tag namespace, same as {@code Mantle#commonResource} which is not yet ported */
+  private static ResourceLocation commonResource(String name) {
+    return ResourceLocation.fromNamespaceAndPath("c", name);
+  }
+
   /**
    * Creates a tag for a resource
    * @param name  Tag name
    * @return  Tag
    */
   private static TagKey<Item> getTag(String name) {
-    return ItemTags.create(commonResource(name));
+    return TagKey.create(Registries.ITEM, commonResource(name));
   }
 
   @Override

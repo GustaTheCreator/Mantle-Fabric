@@ -4,7 +4,7 @@ Unofficial Fabric 1.21.1 port of Mantle, from `vancevoj/neomantle`; library for 
 
 ## Commands
 Gradle runs on JDK 25; code targets 21.
-- Test: `./gradlew build` (builds `src/fabric` only)
+- Test: `./gradlew build` (builds the files included in `build.gradle`)
 - Remaining work: `./gradlew compileJava -PfullSources`
 
 ## Conventions and boundaries

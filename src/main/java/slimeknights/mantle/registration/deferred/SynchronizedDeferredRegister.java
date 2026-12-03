@@ -3,9 +3,8 @@ package slimeknights.mantle.registration.deferred;
 import lombok.RequiredArgsConstructor;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import io.github.fabricators_of_create.porting_lib.registry.DeferredHolder;
+import io.github.fabricators_of_create.porting_lib.registry.DeferredRegister;
 
 import java.util.function.Supplier;
 
@@ -27,9 +26,9 @@ public class SynchronizedDeferredRegister<T> {
   }
 
   /**
-   * Registers the internal register with the event bus
+   * Registers all queued entries immediately, in the order they were added. Call once from the mod initializer
    */
-  public void register(IEventBus bus) {
-    internal.register(bus);
+  public void register() {
+    internal.register();
   }
 }

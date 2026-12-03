@@ -8,6 +8,7 @@
   "contributors": ["vancevoj"],
   "license": "MIT",
   "environment": "*",
+  "accessWidener": "mantle.accesswidener",
   "entrypoints": {
     "main": ["slimeknights.mantle.fabric.MantleFabric"]
   },

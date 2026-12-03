@@ -1,6 +1,7 @@
 package slimeknights.mantle.block.entity;
 
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.HangingSignBlockEntity;
@@ -36,8 +37,13 @@ public class MantleHangingSignBlockEntity extends HangingSignBlockEntity {
     }
   }
 
-  /** Builds the list of sign blocks for TE registration */
+  /** Builds the list of sign blocks for TE registration, skipping blocks whose register has not run yet */
   public static Set<Block> buildSignBlocks() {
-    return SIGN_BLOCKS.stream().map(Supplier::get).collect(Collectors.toSet());
+    synchronized (SIGN_BLOCKS) {
+      return SIGN_BLOCKS.stream()
+        .filter(sign -> !(sign instanceof Holder<?> holder) || holder.isBound())
+        .map(Supplier::get)
+        .collect(Collectors.toSet());
+    }
   }
 }

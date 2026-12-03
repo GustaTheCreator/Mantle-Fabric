@@ -5,9 +5,8 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.common.DeferredSpawnEggItem;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import io.github.fabricators_of_create.porting_lib.util.DeferredSpawnEggItem;
+import io.github.fabricators_of_create.porting_lib.registry.DeferredHolder;
 import slimeknights.mantle.registration.object.EntityObject;
 
 import java.util.function.Supplier;
@@ -25,9 +24,9 @@ public class EntityTypeDeferredRegister extends DeferredRegisterWrapper<EntityTy
   }
 
   @Override
-  public void register(IEventBus bus) {
-    super.register(bus);
-    itemRegistry.register(bus);
+  public void register() {
+    super.register();
+    itemRegistry.register();
   }
 
   /**

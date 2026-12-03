@@ -14,11 +14,35 @@ repositories {
     }
 }
 
-// Phase 0: only src/fabric is built. -PfullSources also compiles the unported
-// NeoForge sources in src/main/java, to measure the remaining compile errors.
+loom {
+    accessWidenerPath = file('src/fabric/resources/mantle.accesswidener')
+}
+
+// Build the ported files in place. -PfullSources includes the remaining NeoForge
+// sources so we can track compilation errors while the port is in progress.
 sourceSets {
     main {
-        java.srcDirs = project.hasProperty('fullSources') ? ['src/fabric/java', 'src/main/java'] : ['src/fabric/java']
+        java.srcDirs = ['src/fabric/java', 'src/main/java']
+        if (!project.hasProperty('fullSources')) {
+            java.include 'slimeknights/mantle/fabric/**'
+            java.include 'slimeknights/mantle/command/argument/ResourceOrTagKeyArgument.java'
+            java.include 'slimeknights/mantle/registration/RegistrationHelper.java'
+            java.include 'slimeknights/mantle/util/RegistryHelper.java'
+            java.include 'slimeknights/mantle/registration/MantleRegistrations.java'
+            java.include 'slimeknights/mantle/block/StrippableLogBlock.java'
+            java.include 'slimeknights/mantle/block/Mantle*SignBlock.java'
+            java.include 'slimeknights/mantle/block/entity/Mantle*SignBlockEntity.java'
+            java.include 'slimeknights/mantle/item/Burnable*Item.java'
+            ['DeferredRegisterWrapper', 'SynchronizedDeferredRegister', 'EnumDeferredRegister', 'ItemDeferredRegister',
+             'AttributeDeferredRegister', 'PotionDeferredRegister', 'BlockDeferredRegister', 'BlockEntityTypeDeferredRegister',
+             'EntityTypeDeferredRegister'].each {
+                java.include "slimeknights/mantle/registration/deferred/${it}.java"
+            }
+            ['ItemObject', 'EnumObject', 'IdAwareObject', 'MultiObject', 'BuildingBlockObject', 'WallBuildingBlockObject',
+             'FenceBuildingBlockObject', 'WoodBlockObject', 'MetalItemObject', 'EntityObject'].each {
+                java.include "slimeknights/mantle/registration/object/${it}.java"
+            }
+        }
         resources.srcDirs = ['src/fabric/resources']
     }
     test {
